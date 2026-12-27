@@ -14,6 +14,14 @@ const Son = (() => {
     if (ac.state !== 'running') ac.resume().catch(() => {});
     return true;
   };
+  // iPhone: que suene aunque el botón de silencio esté puesto, y que el audio reviva después de una llamada o de salir de la app
+  let mudita, tR;
+  const despierta = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; else if (/iP(hone|ad|od)/.test(navigator.userAgent) && !mudita) { const n = 4000, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0)); w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); mudita = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); mudita.loop = true; } if (mudita && mudita.paused) mudita.play().catch(() => {}); } catch {}
+    const viejo = ac; if (!abre() || ac.state === 'running') return; clearTimeout(tR);
+    tR = setTimeout(() => { if (viejo && ac === viejo && ac.state !== 'running' && !document.hidden) { try { ac.close(); } catch {} ac = null; actualV = null; } }, 1500); // si no revive, el siguiente toque crea uno nuevo
+  };
+  document.addEventListener('visibilitychange', () => { if (mudita) document.hidden ? mudita.pause() : mudita.play().catch(() => {}); if (ac && !document.hidden) ac.resume().catch(() => {}); });
   const vol = () => { if (sal) sal.gain.value = api.mudo ? 0 : api.vol_; };
   const env = (t, a, d, pan = 0) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + d); let o = g; if (ac.createStereoPanner) { o = ac.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(sal); o.connect(sala); return g; };
   const soplo = (t, tipo, f1, f2, q, a, d, pan) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = ruido; f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + d); s.connect(f).connect(env(t, a, d, pan)); s.start(t, Math.random() * .7, d + .05); };
@@ -64,8 +72,8 @@ const Son = (() => {
   }
   // Voces grabadas: se decodifican una vez y salen por la misma mezcla
   const vz = {}; let actualV = null;
-  async function voz(id, corta) { if (api.mudo || !abre()) return 0; try { const b = vz[id] = vz[id] || await fetch(`voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a)); if (corta && actualV) try { actualV.stop(); } catch {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.35; s.connect(g).connect(sal); s.start(); if (corta) actualV = s; return b.duration * 1000; } catch { return 0; } }
-  const api = { vol, abre, musica, voz, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
+  async function voz(id, corta) { if (api.mudo || !abre()) return 0; try { const b = vz[id] = vz[id] || await fetch(`voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((si, no) => ac.decodeAudioData(a, si, no))); if (corta && actualV) try { actualV.stop(); } catch {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.9; s.connect(g).connect(sal); s.start(); if (corta) actualV = s; return b.duration * 1000; } catch { return 0; } }
+  const api = { vol, abre, despierta, estado: () => ac ? ac.state : 'sin abrir', musica, voz, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
   return api;
 })();
 
