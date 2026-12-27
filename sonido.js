@@ -62,7 +62,10 @@ const Son = (() => {
       for (let i = 0; i < 4; i++) { soplo(t + i * P, 'highpass', 5200, 7800, .4, i % 2 ? .035 : .016, .13, .25); soplo(t + (i + .66) * P, 'highpass', 6500, 7800, .4, .011, .06, .25); }
       prox += P * 4; } }, 400);
   }
-  const api = { vol, abre, musica, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
+  // Voces grabadas: se decodifican una vez y salen por la misma mezcla
+  const vz = {}; let actualV = null;
+  async function voz(id, corta) { if (api.mudo || !abre()) return 0; try { const b = vz[id] = vz[id] || await fetch(`voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a)); if (corta && actualV) try { actualV.stop(); } catch {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.35; s.connect(g).connect(sal); s.start(); if (corta) actualV = s; return b.duration * 1000; } catch { return 0; } }
+  const api = { vol, abre, musica, voz, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
   return api;
 })();
 
