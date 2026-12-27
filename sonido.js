@@ -1,0 +1,68 @@
+// Sonidos sintetizados del salón: fichas, placas, cartas, premios y música
+const Son = (() => {
+  let ac, sal, ruido, sala;
+  const abre = () => {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ac = new AC(); sal = ac.createGain(); const comp = ac.createDynamicsCompressor(); sal.connect(comp).connect(ac.destination);
+      ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const ir = ac.createBuffer(2, ac.sampleRate * .9, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 4; }
+      sala = ac.createConvolver(); sala.buffer = ir; const g = ac.createGain(); g.gain.value = .16; sala.connect(g).connect(sal);
+      vol();
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return true;
+  };
+  const vol = () => { if (sal) sal.gain.value = api.mudo ? 0 : api.vol_; };
+  const env = (t, a, d, pan = 0) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + d); let o = g; if (ac.createStereoPanner) { o = ac.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(sal); o.connect(sala); return g; };
+  const soplo = (t, tipo, f1, f2, q, a, d, pan) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = ruido; f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + d); s.connect(f).connect(env(t, a, d, pan)); s.start(t, Math.random() * .7, d + .05); };
+  const tono = (t, f, a, d, tipo = 'sine', pan) => { const o = ac.createOscillator(); o.type = tipo; o.frequency.value = f; o.connect(env(t, a, d, pan)); o.start(t); o.stop(t + d + .05); };
+  // Ficha de arcilla: golpe seco + dos parciales inarmónicos y un rebote
+  const golpe = (t, a, pan) => { const k = .92 + Math.random() * .16; soplo(t, 'bandpass', 3800 * k, 2600 * k, 1.4, a, .035, pan); tono(t, 2350 * k, a * .34, .05, 'sine', pan); tono(t, 4120 * k, a * .2, .032, 'sine', pan); tono(t, 640 * k, a * .3, .03, 'triangle', pan); };
+  const campana = (t, f, a, d) => { tono(t, f, a, d); tono(t, f * 2.76, a * .35, d * .5); tono(t, f * 5.4, a * .14, d * .25); };
+  const S_ = {
+    ficha: (pan = 0) => { const t = ac.currentTime; golpe(t, .6, pan); golpe(t + .045 + Math.random() * .02, .26, pan); golpe(t + .085, .1, pan); },
+    fichas: (n = 6) => { let t = ac.currentTime; for (let i = 0; i < n; i++) { golpe(t, .28 + Math.random() * .3, Math.random() * .8 - .4); t += .035 + Math.random() * .05; } },
+    barre: () => { const t = ac.currentTime; soplo(t, 'bandpass', 900, 2200, .8, .22, .32, 0); for (let i = 0; i < 7; i++) golpe(t + .05 + i * .035, .16, -.2); },
+    desliza: pan => soplo(ac.currentTime, 'bandpass', 5200, 1500, .7, .42, .15, pan),
+    voltea: pan => { const t = ac.currentTime; soplo(t, 'highpass', 2600, 5200, .5, .2, .07, pan); soplo(t + .1, 'lowpass', 1500, 380, 1, .75, .06, pan); },
+    baraja: () => { const t = ac.currentTime; for (const r of [0, .75]) { for (let i = 0; i < 30; i++) soplo(t + r + i * .015 + Math.random() * .006, 'bandpass', 3000 + i * 60, 1800, 1.1, .1 + i * .006, .025, i % 2 ? .3 : -.3); soplo(t + r + .5, 'lowpass', 2400, 500, .6, .4, .18, 0); } },
+    timbre: () => campana(ac.currentTime, 1318, .13, .9),
+    gana: () => { const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => campana(t + i * .085, f, .17, .7)); },
+    grande: () => { const t = ac.currentTime; [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => campana(t + i * .08, f, .17, 1.1)); [523, 659, 784].forEach(f => tono(t + .6, f, .09, 1.3, 'triangle')); },
+    pierde: () => { const t = ac.currentTime; tono(t, 233, .2, .3, 'triangle'); tono(t + .16, 175, .2, .5, 'triangle'); },
+    empate: () => { const t = ac.currentTime; campana(t, 698, .13, .5); campana(t + .14, 698, .11, .6); },
+    boton: () => tono(ac.currentTime, 880, .07, .04, 'triangle'),
+    placa: (pan = 0) => { const t = ac.currentTime; soplo(t, 'lowpass', 2600, 700, 1, .75, .05, pan); tono(t, 1180, .16, .11, 'sine', pan); tono(t, 1790, .1, .07, 'sine', pan); golpe(t + .06, .16, pan); },
+    dado: (v = 1) => { const t = ac.currentTime, k = .9 + Math.random() * .25; soplo(t, 'bandpass', 2400 * k, 1300 * k, 1.6, .5 * v, .03, Math.random() * .6 - .3); tono(t, 1650 * k, .16 * v, .035); tono(t, 520 * k, .22 * v, .05, 'triangle'); soplo(t, 'lowpass', 420, 160, .8, .45 * v, .07, 0); },
+    agita: () => { const t = ac.currentTime; for (let i = 0; i < 7; i++) { const u = t + i * .062 + Math.random() * .02; soplo(u, 'bandpass', 2600 + Math.random() * 900, 1500, 1.8, .26, .026, 0); tono(u, 1900 + Math.random() * 500, .07, .03); } },
+    bola: (s = 6.4) => { const t = ac.currentTime, b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = ruido; b.loop = true; f.type = 'bandpass'; f.Q.value = 3.2; f.frequency.setValueAtTime(1500, t); f.frequency.linearRampToValueAtTime(620, t + s * .74); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.16, t + .25); g.gain.linearRampToValueAtTime(.09, t + s * .7); g.gain.linearRampToValueAtTime(.0001, t + s * .76); b.connect(f).connect(g); g.connect(sal); g.connect(sala); b.start(t); b.stop(t + s * .8); for (let i = 0; i < 8; i++) { const u = t + s * (.74 + .235 * (1 - (1 - i / 8) ** 1.6)); tono(u, 2900 + Math.random() * 700, .13 * (1 - i / 10), .045); soplo(u, 'bandpass', 3600, 2200, 1.5, .2 * (1 - i / 10), .025, 0); } },
+    rodillo: () => { const t = ac.currentTime; soplo(t, 'lowpass', 900, 240, 1.1, .6, .07, 0); tono(t, 150, .3, .08, 'triangle'); tono(t, 1250, .05, .04); },
+    gira: (s = 1) => { const t = ac.currentTime; for (let i = 0; i < s * 22; i++) soplo(t + i / 22, 'bandpass', 1500, 900, 2, .05, .02, 0); },
+    palanca: () => { const t = ac.currentTime; soplo(t, 'lowpass', 1400, 300, 1, .4, .1, 0); tono(t, 210, .2, .12, 'triangle'); },
+    casi: () => { const t = ac.currentTime; for (let i = 0; i < 10; i++) tono(t + i * .09, 420 + i * 46, .05, .1, 'triangle'); },
+    monedas: (n = 14) => { let t = ac.currentTime; for (let i = 0; i < n; i++) { const f = 2100 + Math.random() * 1500; tono(t, f, .09, .16); tono(t, f * 1.52, .05, .1); t += .045 + Math.random() * .04; } },
+    turno: () => campana(ac.currentTime, 988, .1, .4),
+    dobla: () => soplo(ac.currentTime, 'bandpass', 2200, 900, 2, .1, .09, 0),
+    no: () => tono(ac.currentTime, 160, .22, .13, 'square'),
+  };
+  // Acorde de piano eléctrico y contrabajo para la música de salón
+  let mus = null;
+  const nota = m => 440 * 2 ** ((m - 69) / 12);
+  const tecla = (t, m, a, d) => { const o = ac.createOscillator(), mo = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), f = nota(m); o.frequency.value = f; mo.frequency.value = f * 2; mg.gain.setValueAtTime(f * .7, t); mg.gain.exponentialRampToValueAtTime(f * .04, t + d); mo.connect(mg).connect(o.frequency); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(sal); g.connect(sala); o.start(t); mo.start(t); o.stop(t + d); mo.stop(t + d); };
+  const VUELTA = [[38, [65, 69, 72, 76]], [43, [65, 69, 71, 76]], [36, [64, 67, 71, 74]], [45, [64, 67, 71, 73]], [38, [65, 69, 72, 76]], [43, [63, 65, 69, 71]], [36, [64, 67, 69, 74]], [36, [64, 67, 71, 74]]];
+  function musica(on) {
+    if (!on) { clearInterval(mus); mus = null; return; } if (mus || !abre()) return;
+    let c = 0, prox = ac.currentTime + .1; const P = 60 / 76;
+    mus = setInterval(() => { if (document.hidden || ac.state !== 'running') return; if (prox < ac.currentTime) prox = ac.currentTime + .1; while (prox < ac.currentTime + 1.2) {
+      const [b, ac_] = VUELTA[c++ % 8], t = prox; ac_.forEach((m, i) => { tecla(t + i * .018, m, .022, 2.6); if (Math.random() < .6) tecla(t + P * 2.66 + i * .01, m, .013, 1.1); });
+      [b, b + 7, b + 12, b + (Math.random() < .5 ? 10 : 7)].forEach((m, i) => tecla(t + i * P, m, .05, .75));
+      if (Math.random() < .7) { const e = ac_[Math.floor(Math.random() * 4)] + 12; tecla(t + P * 1.66, e, .018, 1.3); tecla(t + P * 2, e - (Math.random() < .5 ? 2 : 3), .014, 1); }
+      for (let i = 0; i < 4; i++) { soplo(t + i * P, 'highpass', 5200, 7800, .4, i % 2 ? .035 : .016, .13, .25); soplo(t + (i + .66) * P, 'highpass', 6500, 7800, .4, .011, .06, .25); }
+      prox += P * 4; } }, 400);
+  }
+  const api = { vol, abre, musica, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
+  return api;
+})();
+

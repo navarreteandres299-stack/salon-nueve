@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Salón Nueve</title>
+<meta name="claude:search" content="Casino completo con dinero ficticio: blackjack, baccarat, póker tejano, ruleta, dados (craps) y maquinitas tragamonedas. Tiene lobby, saldo, sala clásica y VIP, niveles y límites de juego responsable. Mesas con calidad fotográfica en vino, oro y negro. App de casino, casino en línea, demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12060a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/192.png"><link rel="apple-touch-icon" href="iconos/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Salón Nueve"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Casino de demostración con fichas ficticias."><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--n:#0c0507;--n2:#1b0a10;--n3:#2a1018;--or:#dcb06a;--or2:#f7e4b8;--mar:#fbf4e4;--met:linear-gradient(172deg,#fbecc4,#d9ad60 44%,#ab7a34 56%,#ecca88);--sup:env(safe-area-inset-top,0px);--inf:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--n);color:var(--mar);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#entrada{position:fixed;inset:0;z-index:40;background:#000;display:grid;align-items:end;transition:opacity .6s,transform .8s;overflow:hidden}#entrada.va{opacity:0;transform:scale(1.08)}
+#entrada>img{position:absolute;inset:0;width:100%;height:78%;object-fit:cover;object-position:50% 40%}#entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 38%,#0c0507e6 62%,#0c0507 76%)}
+#entrada div{position:relative;z-index:1;padding:0 24px calc(28px + var(--inf));max-width:520px;width:100%;margin:auto auto 0;text-align:center}#entrada p{margin:0 auto 18px;max-width:38ch}#entrada small{display:block;margin-top:14px;font-size:13px;line-height:1.45;opacity:.85}
+.pri{background:var(--met);color:#22150a;border:0;font-weight:800;box-shadow:inset 0 1px 0 #fff9,0 4px 18px #dcb06a4d}.pri:active{filter:brightness(.88)}
+.gr{min-height:56px;border-radius:12px;width:100%;font-size:18px}
+</style>
+<div id="entrada" hidden><img src="img/marca.webp" alt="Salón Nueve"><div><p>Blackjack, baccarat, póker, ruleta, dados y maquinitas en un solo lugar.</p><button class="pri gr" id="entra">Tengo 18 años o más. Entrar</button><small>Demostración con fichas ficticias. No se apuesta ni se gana dinero real.</small></div></div>
+
+<style>
+#lobby{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(92px + var(--inf));background:var(--n)}
+.arr{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sup)) 16px 8px;background:linear-gradient(#0c0507f5,#0c0507d9 70%,#0c050700)}
+.arr img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 1px #dcb06a80}.arr h1{font-size:21px}
+.sal{margin-left:auto;border:1px solid #dcb06a80;background:#1b0a10;border-radius:22px;min-height:44px;padding:0 15px;font-weight:800;color:var(--or2);font-size:16px}
+.ico{width:44px;height:44px;border-radius:50%;border:1px solid #dcb06a80;background:#12070bd9;color:var(--or2);display:grid;place-items:center;flex:none;padding:0}
+.an{max-width:1180px;margin:auto;padding:0 16px}
+.hero{position:relative;height:min(46vh,430px);min-height:270px;margin-top:calc(-60px - var(--sup));overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 58%}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c050799,#0000 34%,#0c050733 60%,var(--n))}
+.hero div{position:absolute;z-index:1;inset:auto 0 0;padding-bottom:14px}.hero h2{font-size:clamp(32px,8.6vw,52px);color:var(--or2);text-shadow:0 2px 18px #000}
+.salas{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--n2);border:1px solid #dcb06a59;border-radius:14px;padding:4px;margin-top:4px}.salas button{min-height:46px;border:0;border-radius:10px;background:none;font-weight:600}.salas button[aria-pressed=true]{background:var(--met);color:#22150a;font-weight:800}
+.sub{font-size:14.5px;opacity:.85;margin:9px 2px 16px}
+.cart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:760px){.cart{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.pos{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:3/3.7;background:var(--n2);text-align:left;box-shadow:0 0 0 1px #dcb06a4d,0 12px 26px #0009;transition:transform .18s}.pos:active{transform:scale(.975)}.pos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}@media(hover:hover){.pos:hover img{transform:scale(1.05)}}
+.pos span{position:absolute;inset:auto 0 0;padding:56px 14px 13px;background:linear-gradient(#0000,#0c0507eb 68%)}.pos b{display:block;font:400 22px/1.1 Marcellus,serif;color:var(--or2)}.pos small{display:block;font-size:13.5px;line-height:1.3;margin-top:3px}
+@media(min-width:760px){.pos{aspect-ratio:4/3.5}.pos b{font-size:27px}}
+.pieL{font-size:13px;line-height:1.5;opacity:.75;margin:22px 0 6px}
+.nav{position:fixed;inset:auto 0 0;z-index:8;display:flex;justify-content:center;background:#12070bf2;border-top:1px solid #dcb06a4d;padding-bottom:var(--inf)}.nav button{flex:1;max-width:170px;min-height:60px;border:0;background:none;font-size:13px;font-weight:600;opacity:.72;display:grid;place-items:center;align-content:center;gap:3px}.nav button[aria-current=page]{opacity:1;color:var(--or2)}
+.vista{padding-top:14px}.vista>h2{font-size:32px;color:var(--or2);margin-bottom:14px}
+.caj{background:linear-gradient(#210d14,#17090e);border:1px solid #dcb06a4d;border-radius:16px;padding:16px;margin-bottom:14px}.caj h3{font-size:20px;color:var(--or2);margin-bottom:8px}
+.cif{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.cif span{display:block;font-size:13px;opacity:.85}.cif b{font-size:20px;font-weight:800;color:var(--or2)}
+ul.act{list-style:none;margin:0;padding:0}.act li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #dcb06a2e}.act small{display:block;font-size:13px;opacity:.8;line-height:1.35}.act span{font-weight:800;white-space:nowrap}.g{color:#7be6b6}.p{color:#ff9aa2}.act .vac{justify-content:center;text-align:center;padding:26px 0;opacity:.85}
+.grande{font-size:clamp(34px,10vw,52px);font-weight:800;color:var(--or2);line-height:1.1;margin:4px 0 14px}
+.barra{height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden;margin:10px 0 8px}.barra i{display:block;height:100%;background:var(--met)}
+.op{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #dcb06a2e}.op:first-of-type{border:0}
+input[type=checkbox]{appearance:none;width:46px;height:26px;border-radius:13px;background:#ffffff30;position:relative;margin:0;cursor:pointer;flex:none;transition:.2s}input[type=checkbox]::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.2s}input[type=checkbox]:checked{background:#1f8f63}input[type=checkbox]:checked::after{left:23px}input[type=range]{accent-color:var(--or)}
+select{font:inherit;font-size:16px;color:var(--mar);background:#2a1018;border:1px solid #dcb06a80;border-radius:10px;min-height:44px;padding:0 10px}
+.bt{min-height:46px;border-radius:10px;border:1px solid #dcb06a8c;background:#2a1018;padding:0 16px;font-weight:600;font-size:15px;margin:8px 6px 0 0}.bt:disabled{opacity:.4}
+.dos{display:grid;gap:14px}@media(min-width:820px){.dos{grid-template-columns:1fr 1fr;align-items:start}}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{font-weight:600;font-size:13px;text-align:right;vertical-align:bottom;padding:0 0 5px 6px}td{text-align:right;border-top:1px solid #dcb06a33;padding:9px 0 9px 6px}th:first-child,td:first-child{text-align:left;padding-left:0}
+.nota{font-size:13.5px;line-height:1.45;margin-top:10px;opacity:.88}
+</style>
+<div id="lobby">
+ <div class="arr"><img src="img/icono.webp" alt="" width="40" height="40"><h1>Salón Nueve</h1><button class="sal num js-saldo" data-tab="caja" aria-label="Tu saldo, abrir caja">$25,000,000</button><button class="ico js-mudo"></button></div>
+ <section class="vista" id="v-lobby" style="padding:0"><div class="hero"><img src="img/hall.webp" alt="Salón del casino con candelabros, mesas y máquinas"><div class="an"><h2>Elige tu mesa</h2></div></div>
+ <div class="an"><div class="salas" role="group" aria-label="Sala"><button data-sala="clasica">Sala Clásica</button><button data-sala="vip">Sala VIP</button></div><p class="sub" id="salaT"></p><div class="cart" id="cartelera"></div><p class="pieL">Demostración con fichas ficticias para mayores de 18 años. No hay dinero real ni premios.</p></div></section>
+ <section class="vista an" id="v-actividad" hidden><h2>Actividad</h2><div class="caj"><div class="cif" id="actR"></div><svg id="graf" width="100%" height="124" style="margin-top:14px" role="img" aria-label="Evolución de tu saldo"></svg></div><div class="caj"><h3>Últimas jugadas</h3><ul class="act" id="actL"></ul></div></section>
+ <section class="vista an" id="v-caja" hidden><h2>Caja</h2><div class="caj"><p>Saldo de demostración</p><p class="grande num js-saldo"></p><button class="pri gr" id="recarga">Recargar 25 millones</button><p class="nota">Las recargas son gratis e ilimitadas en esta demostración. Aquí irían los depósitos y retiros cuando la app opere con licencia.</p></div></section>
+ <section class="vista an" id="v-perfil" hidden><h2>Perfil</h2><div class="dos"><div><div class="caj"><h3 id="nivN"></h3><div class="barra"><i id="nivB"></i></div><p class="nota" id="nivT" style="margin:0"></p><p class="nota">Ganas 1 punto por cada $1,000 apostados.</p></div><div class="caj"><h3>Tus juegos</h3><table class="num"><thead><tr><th>Juego</th><th>Jugadas</th><th>Resultado</th></tr></thead><tbody id="perJ"></tbody></table></div>
+ <div class="caj"><h3>Juego responsable</h3><label class="op">Límite de pérdida por sesión<select id="oLim"><option value="0">Sin límite</option><option value="100000">$100,000</option><option value="1000000">$1 millón</option><option value="5000000">$5 millones</option><option value="20000000">$20 millones</option></select></label><label class="op">Avisarme cada<select id="oAvi"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option><option value="0">Nunca</option></select></label><p class="nota" id="pausaT"></p><button class="bt" data-pausa="1">Pausa de 1 hora</button><button class="bt" data-pausa="24">Pausa de 24 horas</button></div></div>
+ <div class="caj"><h3>Ajustes</h3><label class="op">Sonido<input type="checkbox" id="oMud"></label><label class="op">Volumen<input type="range" id="oVol" min="0" max="1" step=".05"></label><label class="op">Música de salón<input type="checkbox" id="oMus"></label><label class="op" id="lVoz">Voz del crupier<input type="checkbox" id="oVoz"></label><label class="op">Reparto rápido<input type="checkbox" id="oRap"></label><button class="bt" id="cero">Empezar de cero</button></div></div></section>
+ <nav class="nav" aria-label="Secciones"><button data-tab="lobby"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Lobby</button><button data-tab="actividad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Actividad</button><button data-tab="caja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M15 12.500h6"/></svg>Caja</button><button data-tab="perfil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c1.200-4 4-5.500 7.500-5.500s6.300 1.500 7.500 5.500"/></svg>Perfil</button></nav>
+</div>
+
+<style>
+#juego{position:fixed;inset:0;overflow:hidden;background:#070405;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mesa3d{position:absolute;inset:0}#placa{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;pointer-events:none}#lz{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#juego::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#070405e6,#07040500 104px),radial-gradient(120% 85% at 50% 45%,#0000 62%,#000b)}
+.cab{position:absolute;inset:0 0 auto;z-index:4;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--sup)) 10px 0}.cab h2{font-size:19px;color:var(--or2);white-space:nowrap}.cab small{display:block;font-size:13px;line-height:1.2;opacity:.85}.cab .sd{margin-left:auto;text-align:right;line-height:1.1;font-size:13px}.cab .sd b{display:block;font-size:18px;color:var(--or2);white-space:nowrap}
+#hist{position:absolute;z-index:4;top:calc(58px + var(--sup));left:12px;right:12px;display:flex;justify-content:flex-end;gap:3px;overflow:hidden;height:22px;pointer-events:none}#hist i{flex:none;min-width:21px;height:21px;border-radius:11px;font:800 13px/21px Figtree,sans-serif;text-align:center;padding:0 3px;color:#fff;opacity:.88}#hist i:last-child{opacity:1;box-shadow:0 0 0 1.5px var(--or2)}
+.et{position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;will-change:transform}
+.tot{display:flex;align-items:center;gap:7px;background:#0b0608e0;border:1px solid var(--or);border-radius:20px;padding:2px 4px 2px 12px;font:400 15px Marcellus,serif}.tot b{min-width:28px;height:28px;border-radius:14px;padding:0 6px;font:800 17px/28px Figtree,sans-serif;text-align:center;color:#fff;background:#7d1428}.tot.j b{background:#2465d6}.tot.b b{background:#cb2340}.tot.solo{padding:2px}.tot.g{color:var(--mar);box-shadow:0 0 0 2px var(--or2),0 0 22px #f7e4b899}
+.ap{background:var(--mar);color:#1b1114;font-weight:800;font-size:13px;line-height:17px;border-radius:9px;padding:0 6px;box-shadow:0 0 0 1px #a87a34,0 2px 5px #000a}
+.bote{font-weight:800;font-size:15px;color:var(--or2);background:#0b0608d9;border-radius:14px;padding:2px 12px;border:1px solid #dcb06a80}.mimano{font-weight:800;font-size:14px;background:#0b0608e0;border:1px solid var(--or);border-radius:14px;padding:3px 13px;color:var(--or2)}
+.asi{width:86px;text-align:center;font-size:13px;line-height:1.2;transition:opacity .3s;text-shadow:0 1px 4px #000,0 0 8px #000}.asi img{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px var(--or),0 4px 12px #000b;display:block;margin:0 auto 2px}.asi b{display:block}.asi .pl{color:var(--or2);font-weight:800}.asi.turno img{box-shadow:0 0 0 3px #fff,0 0 20px 5px #f7e4b8cc}.asi.gano img{box-shadow:0 0 0 4px #7be6b6,0 0 26px 6px #7be6b6aa}.asi.fuera{opacity:.45}.asi .dc{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--mar);color:#1b1114;font-weight:800;font-size:13px;border-radius:9px;padding:0 8px;text-shadow:none;z-index:1}.asi.yo{width:auto;text-align:left}.asi.yo b{display:none}.asi.yo .pl{background:#0b0608d9;border:1px solid #dcb06a80;border-radius:12px;padding:2px 9px}
+#res{position:absolute;left:50%;top:21%;width:max-content;z-index:5;transform:translate(-50%,-50%) scale(.94);opacity:0;transition:.25s;pointer-events:none;text-align:center;background:#0b0608f2;border:1px solid var(--or);outline:1px solid #dcb06a66;outline-offset:3px;border-radius:8px;padding:10px 26px 12px;box-shadow:0 18px 44px #000d;max-width:88%}#res.ve{opacity:1;transform:translate(-50%,-50%)}#res b{display:block;font:400 20px/1.2 Marcellus,serif;color:var(--or2)}#res span{font-weight:800;font-size:27px;line-height:1.15}
+.pie{position:absolute;inset:auto 0 0;z-index:3;padding:22px 12px calc(10px + var(--inf));background:linear-gradient(#07040500,#070405e0 24px,#070405f7 46%)}.pie>*{max-width:600px;margin-inline:auto}
+.voz{display:flex;gap:10px;align-items:center;min-height:44px}#dice{flex:1;font-size:14.5px;line-height:1.3;font-weight:600}#dice small{display:block;font-size:13px;font-weight:400;opacity:.88}
+.chip{min-height:44px;border-radius:22px;border:1px solid #dcb06a80;background:#12070bd9;color:var(--or2);padding:0 13px;font-size:14px;font-weight:600;white-space:nowrap}.chip[aria-pressed=true]{background:var(--or);color:#22150a}
+.fichas{display:flex;justify-content:space-between;align-items:center;margin-top:5px}.fi{border:0;background:none;padding:0;height:58px;display:grid;place-items:center;transition:transform .16s;filter:drop-shadow(0 4px 3px #000c)}.fi canvas{display:block;width:55px;height:55px}.fi.pl canvas{width:74px;height:auto}.fi[aria-pressed=true]{transform:translateY(-5px);filter:drop-shadow(0 0 7px #f7e4b2) drop-shadow(0 0 2px #fff)}
+#acc{display:grid;gap:7px;margin-top:8px}#acc button{min-height:52px;border-radius:10px;border:1px solid #dcb06a8c;background:linear-gradient(#3a1722,#1c0a11);font-weight:600;font-size:14px;padding:0 2px;line-height:1.15}#acc button:disabled{opacity:.42;cursor:default}#acc small{display:block;font-size:13px;font-weight:600}#acc .pri{background:var(--met);border:0;font-weight:800;font-size:17px}#acc .red{font-size:26px}#acc .dato,#acc .dato:disabled{opacity:1;background:#0008;font-size:13px}#acc .dato small{font-size:16px;font-weight:800;color:var(--or2)}#acc .sug{box-shadow:0 0 0 2px #7be6b6;border-color:#7be6b6}
+.subir{display:flex;gap:7px;align-items:center;margin-top:6px}.subir input{flex:1;height:44px}.subir button{min-height:44px;border-radius:9px;border:1px solid #dcb06a80;background:#2a1018;font-size:13px;font-weight:600;padding:0 9px}
+@media(max-width:375px){#acc button{font-size:13px}#acc .pri{font-size:15.5px}.fi canvas{width:49px;height:49px}.fi.pl canvas{width:66px}.cab h2{font-size:17px}}@media(max-height:600px){.voz{min-height:32px}.fi{height:46px}.fi canvas{width:43px;height:43px}.fi.pl canvas{width:58px}#acc button{min-height:44px}}
+#maq{position:absolute;inset:0;background:url(img/hall.webp) 50% 40%/cover}#maq::before{content:"";position:absolute;inset:0;background:#070405a6;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#escM{position:absolute;inset:calc(122px + var(--sup)) 6px 178px;display:grid;place-items:center}#gab{position:relative;filter:drop-shadow(0 24px 34px #000c)}#marco{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}#rod{position:absolute;background:#fffaf0}
+#gan{position:absolute;z-index:2;left:8%;right:8%;transform:translateY(-50%);display:flex;justify-content:center;align-items:baseline;gap:10px;color:var(--or2);font-size:14px}#gan b{font-size:clamp(17px,5.2vw,26px);font-weight:800}
+#maq.gran #marco{animation:luz .22s 9 alternate}@keyframes luz{to{filter:brightness(1.7) saturate(1.2)}}
+#selM{position:absolute;z-index:2;top:calc(66px + var(--sup));left:12px;right:12px;display:flex;justify-content:center;gap:8px}
+#carga{position:absolute;inset:0;z-index:9;background:#070405;display:grid;place-items:end center;opacity:0;pointer-events:none;transition:opacity .4s;overflow:hidden}#carga.ve{opacity:1;pointer-events:auto;transition:none}#carga img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}#carga h2{position:relative;font-size:46px;color:var(--or2);padding-bottom:22vh;text-shadow:0 2px 20px #000}
+</style>
+<div id="juego" hidden>
+ <div id="mesa3d"><img id="placa" alt=""><canvas id="lz" aria-label="Mesa de juego"></canvas><div id="etiquetas"></div></div>
+ <div id="maq" hidden><div id="selM"><button class="chip" data-maq="jaguar">Jaguar Dorado</button><button class="chip" data-maq="siete">Triple Siete</button></div><div id="escM"><div id="gab"><canvas id="rod" aria-label="Rodillos"></canvas><img id="marco" alt=""><div id="gan"></div></div></div></div>
+ <div class="cab"><button class="ico" id="atras" aria-label="Volver al lobby"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2><span id="gT"></span><small id="gS" style="font-family:Figtree,sans-serif"></small></h2><div class="sd">Tu saldo<b class="num js-saldo"></b></div><button class="ico js-mudo"></button><button class="ico" id="info" aria-label="Reglas y probabilidades"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/></svg></button></div>
+ <div id="hist" aria-hidden="true"></div>
+ <div id="res" role="status"><b></b><span class="num"></span></div>
+ <div class="pie" id="pie"><div class="voz"><p id="dice" role="status"></p><div id="lado"></div></div><div class="fichas" id="fichas" role="group" aria-label="Valor de la ficha"></div><div id="extra" hidden></div><div id="acc"></div></div>
+ <div id="carga"><img id="cargaI" alt=""><h2 id="cargaT"></h2></div>
+</div>
+
+<style>
+#velo{position:fixed;inset:0;z-index:19;background:#000a;opacity:0;pointer-events:none;transition:.3s}#velo.ve{opacity:1;pointer-events:auto}
+#hoja{position:fixed;z-index:20;inset:auto 0 0;height:min(84%,760px);background:linear-gradient(#210d14,#12060a);border-top:1px solid var(--or);border-radius:20px 20px 0 0;transform:translateY(104%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;display:grid;grid-template-rows:auto minmax(0,1fr)}#hoja.ve{transform:none;visibility:visible}
+@media(min-width:900px){#hoja{inset:0 0 0 auto;width:440px;height:auto;border-radius:0;border:0;border-left:1px solid var(--or);transform:translateX(104%)}}
+#cierraH{justify-self:end;margin:8px 10px 0}#hojaC{overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(30px + var(--inf));margin-top:-40px}#hojaC h2{font-size:30px;color:var(--or2);padding-right:52px;min-height:40px;margin-bottom:10px}#hojaC h3{font-size:19px;color:var(--or2);margin:20px 0 8px}#hojaC p+p{margin-top:8px}#hojaC ul{margin:0;padding-left:20px}#hojaC li{margin:5px 0}
+.cam{overflow-x:auto;background:#fffdf7;border-radius:5px;scrollbar-width:thin}.cam svg{display:block}.der{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cap{font-size:13px;margin:10px 0 4px!important;font-weight:600}.cuenta{display:flex;gap:2px;height:32px;border-radius:6px;overflow:hidden;font-weight:800;font-size:14px;line-height:32px;text-align:center}.cuenta div{min-width:46px}
+.mat{display:grid;grid-template-columns:46px repeat(11,minmax(0,1fr));gap:2px;font-size:13px;text-align:center;line-height:25px;margin-top:10px}.mat div{border-radius:3px}.mat .s{background:var(--or);color:#22150a;font-weight:800}.mat .n{background:#ffffff14}code{font-size:13px;overflow-wrap:anywhere;background:#0008;border-radius:6px;padding:8px;display:block;margin:8px 0;line-height:1.4}
+.pag{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pag>div{display:flex;gap:8px;align-items:center;background:#0005;border-radius:10px;padding:8px}.pag img{width:56px;height:56px;flex:none}.pag p{font-size:13px;line-height:1.4;margin:0!important}.pag span{opacity:.8}
+#aviso{position:fixed;z-index:30;left:50%;top:calc(92px + var(--sup));transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:.25s;background:var(--mar);color:#1b1114;font-weight:600;border-radius:12px;padding:10px 16px;max-width:88vw;width:max-content;text-align:center;box-shadow:0 8px 26px #000b}#aviso.ve{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--or);border-radius:16px;background:#1b0a10;color:var(--mar);max-width:350px;padding:24px;box-shadow:0 20px 70px #000}dialog::backdrop{background:#000b}dialog h2{color:var(--or2);font-size:25px}dialog p{margin:10px 0 14px}dialog .gr{min-height:50px;font-size:16px}
+</style>
+<div id="velo"></div><aside id="hoja" aria-label="Reglas y probabilidades"><button class="ico" id="cierraH" aria-label="Cerrar" style="z-index:2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="hojaC"></div></aside>
+<div id="aviso" role="status"></div><dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><button class="pri gr" id="dOk"></button><button class="bt" id="dNo" style="width:100%"></button></dialog>
+
+<script src="three.min.js"></script>
+<script src="dibujo.js"></script>
+<script src="baccarat-motor.js"></script>
+<script src="motor.js"></script>
+<script src="sonido.js"></script>
+<script src="escena.js"></script>
+<script src="app.js"></script>
+<script src="j-cartas.js"></script>
+<script src="j-otros.js"></script>
+<script>App.arranca(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>
