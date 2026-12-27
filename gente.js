@@ -44,7 +44,7 @@ const Gente = (() => {
       cap.forEach((c, i) => this.muestra(c.c, c.t, 0, i ? c.p * c.p * (3 - 2 * c.p) : 1));
       const g = this.gesto; if (g) { g.t += dt; const L = Math.min(g.arr ? 3.4 : 5.5, (A[g.c].n - 1) / this.d.a.fps), p = Math.min(1, g.t / .4, Math.max(0, (L - g.t) / .5)); this.muestra(g.c, g.t, 0, Math.max(0, p), g.arr ? n => brazo(n) || ARR.has(n) : null); if (g.t >= L) this.gesto = null; }
       const c0 = A[cap[0].c], r = c0.r; m1.compose(t1.set(0, 0, r[2] * (this.alto || 1)), q1.set(r[3], r[4], r[5], r[6]), t2.set(.01, .01, .01)); this.raiz.matrix.multiplyMatrices(MUNDO, m1); this.raiz.matrixWorldNeedsUpdate = true; this.o.updateMatrixWorld(true);
-      for (const l of ['R', 'L']) this.alcanza(l, dt); this.mira(dt); this.cara(dt);
+      if (this.manos) this.manos(dt); else for (const l of ['R', 'L']) this.alcanza(l, dt); this.mira(dt); this.cara(dt);
     }
     // Brazo: hombro-codo-mano hacia un punto del mundo
     alcanza(l, dt) { const I = this.ik[l], k = I.k * I.k * (3 - 2 * I.k); if (I.quiere) I.k = Math.min(1, I.k + dt / .32); else I.k = Math.max(0, I.k - dt / .42); if (!k) return; const A = this.b[l + ' UpperArm'], B = this.b[l + ' Forearm'], C = this.b[l + ' Hand'], qa = A.quaternion.clone(), qb = B.quaternion.clone(), qc = C.quaternion.clone(); I.v = I.v || I.p.clone(); I.v.lerp(I.p, Math.min(1, dt * 9));

@@ -65,9 +65,10 @@ const Dibujo = (() => {
   const ROJOS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const TONO = { baccarat: ['#12644c', '#0a4434', '#04211a'], blackjack: ['#8c1830', '#5e0c1f', '#2c040e'], poker: ['#1d4472', '#102c50', '#071529'], dados: ['#14587a', '#0b3a55', '#051c2b'], ruleta: ['#0f5a44', '#083c2e', '#031d16'] };
   const carta = (l, n) => { const c = l === 'J' ? -2 : 2; return n < 2 ? [c + (n ? .72 : -.72), -2.86, 0] : [c, -1.18, PI / 2]; };
-  function pano(j, masc, px) {
+  const TONOV = { baccarat: ['#2a2433', '#15111b', '#070509'], blackjack: ['#26282c', '#121316', '#050506'], poker: ['#1d2a2a', '#0d1616', '#040707'], dados: ['#1c2735', '#0d141d', '#040609'], ruleta: ['#25271f', '#12130e', '#050504'] }; // Sala VIP: ónix con oro
+  function pano(j, masc, px, vip) {
     const c = lienzo(FX * 2 * px, (F1 - F0) * px), g = c.getContext('2d'); g.scale(px, px); g.translate(FX, -F0);
-    const oro = masc ? 'rgb(0,85,200)' : '#efcd86', oroS = masc ? 'rgb(0,100,170)' : '#b98f47', mate = 'rgb(0,238,0)', blanco = masc ? mate : '#fff6e0', T = TONO[j];
+    const oro = masc ? 'rgb(0,85,200)' : '#efcd86', oroS = masc ? 'rgb(0,100,170)' : '#b98f47', mate = 'rgb(0,238,0)', blanco = masc ? mate : '#fff6e0', T = (vip ? TONOV : TONO)[j];
     if (masc) { g.fillStyle = mate; g.fillRect(-FX, F0, FX * 2, F1 - F0); }
     else { const r = g.createRadialGradient(0, -.6, .5, 0, -.4, 8.5); r.addColorStop(0, T[0]); r.addColorStop(.5, T[1]); r.addColorStop(1, T[2]); g.fillStyle = r; g.fillRect(-FX, F0, FX * 2, F1 - F0);
       g.strokeStyle = '#ffffff0e'; g.lineWidth = .018; for (let y = F0; y < F1; y += .62) for (let x = -FX, o = 0; x < FX; x += .62, o++) { const Y = y + (o % 2 ? .31 : 0); g.beginPath(); g.moveTo(x, Y - .27); g.quadraticCurveTo(x + .2, Y - .1, x + .23, Y); g.quadraticCurveTo(x + .2, Y + .1, x, Y + .27); g.quadraticCurveTo(x - .2, Y + .1, x - .23, Y); g.quadraticCurveTo(x - .2, Y - .1, x, Y - .27); g.moveTo(x, Y - .15); g.quadraticCurveTo(x + .13, Y, x, Y + .15); g.quadraticCurveTo(x - .13, Y, x, Y - .15); g.stroke(); } }

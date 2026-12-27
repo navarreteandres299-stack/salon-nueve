@@ -5,7 +5,7 @@ const Voces = (() => {
     ram: { n: 'Ramiro', r: 'Crupier de ruleta, dados y maquinitas', c: 'Hombre, unos 45. Voz con cuerpo y colmillo. Canta los números con gusto, como en feria fina.' },
     dama: { n: 'Regina', r: 'Jugadora agresiva', c: 'Mujer, unos 30. Rápida, irónica, le gusta picar a los demás sin ser pesada.' },
     torre: { n: 'Tomás', r: 'Jugador serio', c: 'Hombre, unos 55. Seco y paciente. Habla poco y con humor muy callado.' },
-    alfil: { n: 'Iker', r: 'Jugador que va a todas', c: 'Hombre, unos 25. Acelerado, se emociona con todo y se ríe de sí mismo.' },
+    alfil: { n: 'Íker', r: 'Jugador que va a todas', c: 'Hombre, unos 25. Acelerado, se emociona con todo y se ríe de sí mismo.' },
     rey: { n: 'Elena', r: 'La que ya se las sabe', c: 'Mujer, unos 50. Elegante y tranquila, con sonrisa en la voz.' },
     peon: { n: 'Beto', r: 'El amigo de todos', c: 'Hombre, unos 35. Bonachón, relajado, siempre anda viendo qué hay de cenar.' } };
   const N = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta', 'treinta y uno', 'treinta y dos', 'treinta y tres', 'treinta y cuatro', 'treinta y cinco', 'treinta y seis'], M = s => s[0].toUpperCase() + s.slice(1);
@@ -126,7 +126,7 @@ const Voces = (() => {
     [['alfil', '¡Hoy sí me voy a ir ganando!'], ['torre', 'Eso dijo ayer.'], ['alfil', '¡Ayer era ensayo!']],
     [['dama', 'Tomás, ¿tú alguna vez sonríes?'], ['torre', 'Estoy sonriendo.'], ['rey', 'Es cierto, yo lo conozco. Así sonríe.']],
     [['rey', 'En mis tiempos se jugaba con guantes.'], ['alfil', '¿En serio?'], ['rey', 'No, pero se oye elegante.']],
-    [['dama', 'Iker, se te ve en la cara todo lo que traes.'], ['alfil', '¡Mentira! ¿Qué traigo?'], ['dama', 'Nervios.']],
+    [['dama', 'Íker, se te ve en la cara todo lo que traes.'], ['alfil', '¡Mentira! ¿Qué traigo?'], ['dama', 'Nervios.']],
     [['peon', 'Yo vine nada más por un ratito.'], ['rey', 'Llevas aquí desde las seis.'], ['peon', 'Un ratito largo.']],
     [['alfil', '¿Y si le pregunto a Valeria qué sale?'], ['torre', 'Las cartas no contestan.'], ['dama', 'Y Valeria tampoco.']],
     [['torre', 'Bonita noche.'], ['peon', '¡Habló Tomás! ¡Apúntenlo!']],
