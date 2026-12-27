@@ -2,7 +2,7 @@
 const Escena = (() => {
   const T3 = THREE, D = Dibujo, PI = Math.PI, { CW, CH } = D, RR = .2, NX = 6, NY = 40, LADO = .42;
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, suave = t => t * t * (3 - 2 * t), ss = (a, b, x) => suave(Math.min(1, Math.max(0, (x - a) / (b - a)))), salida = t => 1 - (1 - t) ** 3;
-  let ren, esc, cam, lz, placa, W = 1, H = 1, ins = { t: 60, b: 190 }, base = null, vista = null, foco = { x: 0, z: 0, m: 1, k: 0 }, sucio = true, vel = 1, tw = [], etiq = new Set(), juego = null, zonas = {}, luces = {}, G, matCosto = {}, pilas = {}, cartas = [], hojas, rot = null, bola = null, dados = null, fijos = {}, activo = false;
+  let ren, esc, cam, lz, placa, W = 1, H = 1, ins = { t: 60, b: 190 }, base = null, vista = null, foco = { x: 0, z: 0, m: 1, k: 0 }, sucio = true, vel = 1, tw = [], etiq = new Set(), juego = null, zonas = {}, luces = {}, G, matCosto = {}, pilas = {}, cartas = [], hojas, rot = null, bola = null, dados = null, fijos = {}, activo = false, modo = null; // modo: sala 3D completa en lugar de la placa
   // Misma cámara que el render: ver CAM en los renders
   const POS = new T3.Vector3(0, 16.5 * Math.sin(55 * PI / 180), -.6 + 16.5 * Math.cos(55 * PI / 180)), MIRA = new T3.Vector3(0, 0, -.6);
   const CAJAS = { baccarat: [[-4.05, 3.95], [4.05, 3.95], [-4, -4], [4, -4], [0, -5.7]], blackjack: [[-3.95, 4.05], [3.95, 4.05], [-3.6, -4], [3.6, -4], [0, -5.7]], poker: [[-4.35, 4.1], [4.35, 4.1], [-4.3, -4.2], [4.3, -4.2], [0, -5.2]], dados: [[-4.05, 4.05], [4.05, 4.05], [-4, -4], [4, -4], [0, -5.7]], ruleta: [[-4.05, 3.95], [4.1, 3.95], [-2.6, -4.8], [2.6, -4.8], [0, -5.75]] };
@@ -58,7 +58,7 @@ const Escena = (() => {
   /* ── Encuadre: recorta la placa y la cámara igual, así el zoom nunca las desalinea ── */
   const v3 = new T3.Vector3(), uv = (x, y, z) => { cam.clearViewOffset(); cam.aspect = 1; cam.updateProjectionMatrix(); v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2]; };
   function encuadra() {
-    if (!juego) return; const P = CAJAS[juego].map(([x, z]) => uv(x, z < -5 ? .4 : 0, z)), u0 = Math.min(...P.map(p => p[0])), u1 = Math.max(...P.map(p => p[0])), a0 = Math.min(...P.map(p => p[1])), a1 = Math.max(...P.map(p => p[1])), alto = H - ins.t - ins.b;
+    if (!juego || modo || !CAJAS[juego]) return; const P = CAJAS[juego].map(([x, z]) => uv(x, z < -5 ? .4 : 0, z)), u0 = Math.min(...P.map(p => p[0])), u1 = Math.max(...P.map(p => p[0])), a0 = Math.min(...P.map(p => p[1])), a1 = Math.max(...P.map(p => p[1])), alto = H - ins.t - ins.b;
     const Sz = Math.min((W - 10) / (u1 - u0), alto / (a1 - a0)), so = alto - (a1 - a0) * Sz; base = { S: Sz, ox: (u0 + u1) / 2 * Sz - W / 2, oy: a1 * Sz - (H - ins.b) + Math.min(so * .28, 34) }; aplica();
   }
   function aplica() {
@@ -69,8 +69,8 @@ const Escena = (() => {
     requestAnimationFrame(bucle); if (!activo) return;
     for (const a of [...tw]) { const k = (t - a.t0) / a.ms; if (k < 0) continue; a.f(a.e(Math.min(1, k))); sucio = true; if (k >= 1) { tw.splice(tw.indexOf(a), 1); a.r(); } }
     if (rot && rot.w) { const n = t; rot.a += rot.w * Math.min(50, n - (rot.t || n)) / 1000; rot.t = n; rot.o.rotation.y = rot.a; if (bola.fija !== null) ponBola(rot.a + bola.fija, RP, .075); sucio = true; } else if (rot) rot.t = 0;
-    if (!sucio) return; sucio = false; ren.render(esc, cam);
-    for (const e of etiq) { v3.set(e.p[0], e.p[1], e.p[2]).project(cam); e.el.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px,${((1 - v3.y) / 2 * H).toFixed(1)}px) translate(-50%,-50%)`; }
+    if (modo) modo.paso(t); else { if (!sucio) return; sucio = false; ren.render(esc, cam); } const cm = modo ? modo.cam : cam;
+    for (const e of etiq) { if (modo) v3.copy(modo.punto(e.p)); else v3.set(e.p[0], e.p[1], e.p[2]); v3.project(cm); if (modo) e.el.style.visibility = v3.z < 1 ? '' : 'hidden'; e.el.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px,${((1 - v3.y) / 2 * H).toFixed(1)}px) translate(-50%,-50%)`; }
   }
   const ray = new T3.Raycaster(), pt = new T3.Vector2(), plano = new T3.Plane(new T3.Vector3(0, 1, 0), 0), toque = new T3.Vector3();
   const mundo = (x, y) => { pt.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(pt, cam); return ray.ray.intersectPlane(plano, toque) ? [toque.x, toque.z] : null; };
@@ -99,8 +99,9 @@ const Escena = (() => {
   const disco = (txt, a, b) => { const c = D.lienzo(256, 256), g = c.getContext('2d'); g.fillStyle = a; g.beginPath(); g.arc(128, 128, 128, 0, 7); g.fill(); g.strokeStyle = b; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke(); g.fillStyle = b; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${txt.length > 3 ? 62 : 92}px Figtree,sans-serif`; g.fillText(txt, 128, 134); const m = new T3.MeshPhysicalMaterial({ map: tex(c), roughness: .25, clearcoat: 1 }), e = new T3.MeshStandardMaterial({ color: a, roughness: .3 }), o = new T3.Mesh(new T3.CylinderGeometry(.36, .36, .1, 48), [e, m, e]); o.castShadow = true; return o; };
 
   const api = {
+    get ren() { return ren; }, modo(m) { modo = m; if (m) { m.raiz.add(G); ren.toneMapping = T3.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02; placa.style.visibility = 'hidden'; } else { esc.add(G); ren.toneMapping = T3.LinearToneMapping; ren.toneMappingExposure = .92; placa.style.visibility = ''; } sucio = true; },
     inicia, anim, parte, quieto, uv, mundo, dobla, disco, RC,
-    talla(w, h, t, b) { if (!ren) return; W = w; H = h; ins = { t, b }; ren.setSize(w, h, false); encuadra(); }, tempo(v) { vel = v; }, pinta() { sucio = true; }, activa(v) { activo = v; sucio = true; }, get vel() { return vel; },
+    talla(w, h, t, b) { if (!ren) return; W = w; H = h; ins = { t, b }; if (modo) return modo.talla(w, h, ins); ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.setSize(w, h, false); encuadra(); }, tempo(v) { vel = v; }, pinta() { sucio = true; }, activa(v) { activo = v; sucio = true; }, get vel() { return vel; },
     mesa(j, extra) { // cambia de mesa: limpia objetos y carga la placa
       tw = []; for (const c of [...cartas]) quitaCarta(c); G.clear(); pilas = {}; etiq.clear(); luces = {}; foco.k = 0; juego = j; zonas = D.ZONAS[j] || {};
       if (j === 'ruleta') { if (!fijos.ruleta) creaRuleta('img/rotor.webp'); G.add(...fijos.ruleta); bola.fija = PI / 2; ponBola(bola.fija, RP, .075); } if (j === 'dados') { if (!fijos.dados) creaDados(); G.add(...fijos.dados); }

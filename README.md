@@ -10,3 +10,6 @@ Casino de demostración con fichas ficticias. Sitio estático: no necesita compi
 - `sw.js`, `manifest.webmanifest`: instalación en el teléfono.
 
 Para probarlo en una computadora: `python3 -m http.server` dentro de la carpeta.
+
+
+Personas 3D de las salas de competencia: Microsoft Rocketbox Avatar Library, licencia MIT (ver gente/LICENCIA.txt).

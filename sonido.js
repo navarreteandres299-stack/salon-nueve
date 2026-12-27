@@ -71,9 +71,10 @@ const Son = (() => {
       prox += P * 4; } }, 400);
   }
   // Voces grabadas: se decodifican una vez y salen por la misma mezcla
-  const vz = {}; let actualV = null;
-  async function voz(id, corta) { if (api.mudo || !abre()) return 0; try { const b = vz[id] = vz[id] || await fetch(`voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((si, no) => ac.decodeAudioData(a, si, no))); if (corta && actualV) try { actualV.stop(); } catch {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.9; s.connect(g).connect(sal); s.start(); if (corta) actualV = s; return b.duration * 1000; } catch { return 0; } }
-  const api = { vol, abre, despierta, estado: () => ac ? ac.state : 'sin abrir', musica, voz, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
+  const vz = {}; let actualV = null, med = null, hablando = null; const onda = new Uint8Array(512);
+  const nivel = () => { if (!hablando) return null; med.getByteTimeDomainData(onda); let a = 0; for (const x of onda) a += (x - 128) ** 2; return { q: hablando.q, v: Math.min(1, Math.max(0, Math.sqrt(a / 512) / 128 * 7 - .06)) }; }; // para mover la boca de quien habla
+  async function voz(id, corta) { if (api.mudo || !abre()) return 0; try { const b = vz[id] = vz[id] || await fetch(`voz/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((si, no) => ac.decodeAudioData(a, si, no))); if (corta && actualV) try { actualV.stop(); } catch {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.9; s.connect(g).connect(sal); try { med = med || ac.createAnalyser(); if (med.context !== ac) med = ac.createAnalyser(); med.fftSize = 512; s.connect(med); const q = /^v-/.test(id) ? 'val' : /^r-/.test(id) ? 'ram' : /^pl/.test(id) ? id.split('-')[2] : id.split('-')[0]; hablando = { q, s }; s.onended = () => { if (hablando && hablando.s === s) hablando = null; }; } catch {} s.start(); if (corta) actualV = s; return b.duration * 1000; } catch { return 0; } }
+  const api = { nivel, vol, abre, despierta, estado: () => ac ? ac.state : 'sin abrir', musica, voz, mudo: false, vol_: .8 }; for (const k in S_) api[k] = (...a) => { try { if (!api.mudo && abre()) S_[k](...a); } catch {} };
   return api;
 })();
 

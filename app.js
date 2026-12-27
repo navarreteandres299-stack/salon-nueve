@@ -12,7 +12,7 @@ const App = (() => {
   const sala = () => SALAS[S.sala];
 
   /* ── Saldo y registro ── */
-  function saldo(n = S.bal, anima = false) { const e = document.querySelectorAll('.js-saldo'), a = vSaldo ?? n; vSaldo = n; cancelAnimationFrame(raf); const p = v => e.forEach(x => x.textContent = fmt(v)); if (!anima || a === n || matchMedia('(prefers-reduced-motion:reduce)').matches) return p(n); const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 900); p(a + (n - a) * (1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+  function saldo(n = S.bal, anima = false) { if (App.fichasComp !== undefined) n = App.fichasComp; const e = document.querySelectorAll('.js-saldo'), a = vSaldo ?? n; vSaldo = n; cancelAnimationFrame(raf); const p = v => e.forEach(x => x.textContent = fmt(v)); if (!anima || a === n || matchMedia('(prefers-reduced-motion:reduce)').matches) return p(n); const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 900); p(a + (n - a) * (1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
   function registra(j, ap, neto, d = '') { const e = S.est[j] = S.est[j] || { n: 0, ap: 0, neto: 0, mejor: 0 }; e.n++; e.ap += ap; e.neto += neto; e.mejor = Math.max(e.mejor, neto); S.pts += Math.floor(ap / 1000); ses.neto += neto; S.act.unshift({ j, t: Date.now(), ap, neto, d }); S.act.length = Math.min(S.act.length, 60); S.serie.push(S.bal); if (S.serie.length > 300) S.serie.splice(1, 1); guarda(); }
   function puede(n) { // juego responsable: se revisa antes de aceptar cualquier apuesta
     if (S.lim.pausa > Date.now()) { aviso('Tienes una pausa activa. Vuelve cuando termine.'); return false; }
@@ -40,7 +40,7 @@ const App = (() => {
   const Platica = (() => {
     let ocup = false, compas = [], vez = 0, tId = null, ultPl = [];
     const el = (q, lado) => { const e = document.createElement('div'); e.className = 'com ' + lado; e.innerHTML = `<img src="img/av-${q}.webp" alt="" width="46" height="46"><b>${Voces.QUIEN[q].n}</b><span></span>`; $('compas').append(e); return e; };
-    const donde = q => { const c = compas.find(x => x.q === q); return c && c.e; };
+    const donde = q => { const c = compas.find(x => x.q === q); return c && !c.fuera && c.e; };
     async function globo(f) { const e = donde(f.q); if (!e) return; const v = vez, oye = Voces.LISTAS.has(f.id) && S.op.voz && !S.op.mudo; if (oye) { const t0 = Date.now(); let h; do { h = habla; await Promise.race([h, new Promise(r => setTimeout(r, 4200))]); } while (h !== habla && Date.now() - t0 < 5000); if (v !== vez) return; } const g = document.createElement('div'); g.className = 'glo'; g.textContent = f.t; e.append(g); requestAnimationFrame(() => g.classList.add('ve')); let ms = 1100 + f.t.length * 52; if (oye) { const d = await (sale = Son.voz(f.id).then(d => { if (d) finV = Date.now() + d; return d; })); if (d) ms = d + 350; } await new Promise(r => setTimeout(r, ms)); g.classList.remove('ve'); setTimeout(() => g.remove(), 260); }
     async function dice(q, tipo, p = 1) { if (!S.op.plat || ocup || Math.random() > p || !donde(q)) return; const f = frase(q + '-' + tipo); if (!f) return; ocup = true; await globo(f); ocup = false; }
     async function charla() { if (!S.op.plat || ocup) return; const aqui = compas.filter(c => !c.fuera).map(c => c.q), L = Voces.PL.map((p, i) => i).filter(i => !ultPl.includes(i) && Voces.PL[i].every(id => aqui.includes(Voces.F[id].q))); if (!L.length) { ultPl = []; return; } const i = una(L), v = vez; ultPl.push(i); if (ultPl.length > 5) ultPl.shift(); ocup = true; for (const id of Voces.PL[i]) { if (v !== vez) break; await globo(Voces.F[id]); } if (v === vez) ocup = false; }
@@ -53,7 +53,8 @@ const App = (() => {
     function apuesta(op) { compas.forEach(c => { const o = una(op); c.k = o[0]; c.e.querySelector('span').textContent = o[1]; c.e.classList.remove('gana', 'pierde'); }); if (compas.length) dice(una(compas).q, 'espera', .4); }
     // acierta(clave) → 1 gana, 0 igual, -1 pierde. neto: tu resultado
     async function resulta(acierta, neto) { compas.forEach(c => { c.r = acierta(c.k); c.e.classList.toggle('gana', c.r > 0); c.e.classList.toggle('pierde', c.r < 0); }); if (!compas.length) return; const c = una(compas), v = vez; if (neto && Math.random() < .55) await dice(c.q, neto > 0 ? 'tubien' : 'tumal'); else if (c.r) await dice(c.q, c.r > 0 ? 'gana' : 'pierde', .8); if (v === vez && Math.random() < .28) setTimeout(() => v === vez && charla(), 900); reloj(); }
-    return { abre, mesa, cierra, dice, charla, apuesta, resulta, get ocup() { return ocup; } };
+    const saca = q => { const c = compas.find(x => x.q === q); if (c) c.fuera = true; };
+    return { saca, abre, mesa, cierra, dice, charla, apuesta, resulta, get ocup() { return ocup; } };
   })();
   let tR; function cartel(t, neto, ms = 1500) { const k = $('res'); k.style.top = JUEGOS[actual]?.maquina ? '46%' : ''; k.querySelector('b').textContent = t; const n = k.querySelector('span'); n.textContent = neto === null ? '' : neto ? signo(neto) : 'Sin cambio'; n.style.color = neto > 0 ? '#7be6b6' : neto < 0 ? '#ff9aa2' : '#fbf4e4'; k.classList.add('ve'); clearTimeout(tR); tR = setTimeout(() => k.classList.remove('ve'), ms * tempo); }
 
@@ -66,7 +67,7 @@ const App = (() => {
   function acciones(L) { const a = $('acc'); a.style.gridTemplateColumns = L.map(x => `minmax(0,${x.a || (x.p ? 2 : 1)}fr)`).join(' '); a.innerHTML = ''; L.forEach(x => { const b = document.createElement('button'); b.textContent = x.t; if (x.s) { const s = document.createElement('small'); s.textContent = x.s; b.append(s); } if (x.p) b.className = 'pri'; if (x.c) b.classList.add(x.c); b.disabled = !!x.d; b.onclick = x.f; if (x.id) b.id = x.id; a.append(b); }); mide(); }
   const extra = h => { const e = $('extra'); e.innerHTML = ''; if (h) { e.append(h); } e.hidden = !h; mide(); };
   const hist = L => { $('hist').innerHTML = L.map(x => `<i style="background:${x.c}">${x.t}</i>`).join(''); }, lado = b => { $('lado').innerHTML = ''; b && $('lado').append(b); };
-  function etiqueta(cls, p, html = '') { const e = document.createElement('div'); e.className = 'et ' + cls; e.innerHTML = html; $('etiquetas').append(e); const r = Escena.etiqueta(e, p); return { e, r, quita() { Escena.suelta(r); e.remove(); }, mueve(q) { r.p = q; Escena.pinta(); } }; }
+  function etiqueta(cls, p, html = '') { const e = document.createElement('div'); e.className = 'et ' + cls; e.innerHTML = html; e.style.transform = 'translate(-999px,0)'; $('etiquetas').append(e); const r = Escena.etiqueta(e, p); return { e, r, quita() { Escena.suelta(r); e.remove(); }, mueve(q) { r.p = q; Escena.pinta(); } }; }
 
   // Tablero de apuestas con fichas: lo comparten baccarat, blackjack, ruleta y dados
   class Tablero {
@@ -87,14 +88,15 @@ const App = (() => {
 
   /* ── Navegación ── */
   let pieK = '', pieH = 0; // el encuadre no salta cuando cambian los botones
-  const mide = () => { const s = $('juego'); if (s.hidden || !actual) return; const w = s.clientWidth, h = s.clientHeight; if (w && h) { const k = actual + w + '-' + h; if (pieK !== k) { pieK = k; pieH = 0; } pieH = Math.max(pieH, $('pie').offsetHeight); Escena.talla(w, h, 58, pieH - 14); } };
+  const mide = () => { const s = $('juego'); if (s.hidden || !actual) return; const w = s.clientWidth, h = s.clientHeight; if (w && h) { const k = actual + w + '-' + h; if (pieK !== k) { pieK = k; pieH = JUEGOS[actual].comp ? 244 : 0; } pieH = Math.max(pieH, $('pie').offsetHeight); s.style.setProperty('--pieH', pieH - 14 + 'px'); Escena.talla(w, h, 58, pieH - 14); } };
   async function abre(id) {
     if (S.lim.pausa > Date.now()) return aviso('Tienes una pausa activa. Vuelve cuando termine.'); const J = JUEGOS[id]; if (App.sin3d && !J.maquina) return aviso('Este navegador no puede mostrar las mesas 3D. Prueba en Safari o Chrome actualizado.'); Son.boton(); Son.abre();
-    $('carga').classList.add('ve'); $('cargaI').src = `img/port-${id}.webp`; $('cargaT').textContent = J.nombre; actual = id; document.body.dataset.v = 'juego'; $('lobby').hidden = true; $('juego').hidden = false; $('etiquetas').innerHTML = ''; $('gT').textContent = J.nombre; $('gS').textContent = sala().n; tempo = S.op.rap ? .5 : 1; Escena.tempo(tempo); extra(null); hist([]); lado(null); $('maq').hidden = !J.maquina; $('mesa3d').hidden = !!J.maquina; saldo();
-    const t0 = Date.now(); if (!J.maquina) { const im = $('placa'); await new Promise(r => { const u = `img/mesa-${id}.webp`; if (im.getAttribute('src') === u && im.complete) return r(); im.onload = im.onerror = r; im.src = u; }); try { await im.decode(); } catch {} mide(); Escena.mesa(id); Escena.activa(true); }
-    await J.abre(); if (id !== 'poker' && !J.maquina) Platica.abre(); mide(); await new Promise(r => setTimeout(r, Math.max(0, 650 - (Date.now() - t0)))); $('carga').classList.remove('ve'); if (S.op.mus) Son.musica(true);
+    $('carga').classList.add('ve'); $('cargaI').src = `img/port-${id}.webp`; $('cargaT').textContent = J.nombre; $('cargaB').style.width = 0; $('cargaB').parentNode.hidden = !J.comp; $('sdT').textContent = J.comp ? 'Tus fichas' : 'Tu saldo'; $('juego').classList.toggle('comp', !!J.comp); actual = id; document.body.dataset.v = 'juego'; $('lobby').hidden = true; $('juego').hidden = false; $('etiquetas').innerHTML = ''; $('gT').textContent = J.corto || J.nombre; $('gS').textContent = sala().n; tempo = S.op.rap ? .5 : 1; Escena.tempo(tempo); extra(null); hist([]); lado(null); $('maq').hidden = !J.maquina; $('mesa3d').hidden = !!J.maquina; saldo();
+    const t0 = Date.now(); if (J.comp) { mide(); Escena.mesa(id); Escena.activa(true); } else if (!J.maquina) { const im = $('placa'); await new Promise(r => { const u = `img/mesa-${id}.webp`; if (im.getAttribute('src') === u && im.complete) return r(); im.onload = im.onerror = r; im.src = u; }); try { await im.decode(); } catch {} mide(); Escena.mesa(id); Escena.activa(true); }
+    try { await J.abre(); } catch (e) { console.error(e); if (!J.comp) throw e; $('carga').classList.remove('ve'); salir(true); return aviso('No se pudo cargar la sala. Revisa tu conexión y prueba otra vez.'); } if (id !== 'poker' && !J.maquina && !J.comp) Platica.abre(); mide(); await new Promise(r => setTimeout(r, Math.max(0, 650 - (Date.now() - t0)))); $('carga').classList.remove('ve'); if (S.op.mus) Son.musica(true);
   }
-  function salir() { if (!actual) return; const J = JUEGOS[actual]; if (J.ocupado && J.ocupado()) return aviso('Termina la jugada antes de salir.'); J.cierra && J.cierra(); gen++; turnoV++; Platica.cierra(); Escena.activa(false); actual = null; document.body.dataset.v = 'lobby'; $('juego').hidden = true; $('lobby').hidden = false; $('res').classList.remove('ve'); guarda(); pinta(); saldo(); }
+  function salir(ya) { if (!actual) return; const J = JUEGOS[actual]; if (J.ocupado && J.ocupado()) return aviso('Termina la jugada antes de salir.'); const pr = ya !== true && J.pregunta && J.pregunta(); if (pr) return dialogo(pr[0], pr[1], 'Dejar la partida', () => salir(true), 'Seguir jugando'); J.cierra && J.cierra(); gen++; turnoV++; Platica.cierra(); Escena.activa(false); actual = null; document.body.dataset.v = 'lobby'; $('juego').hidden = true; $('lobby').hidden = false; $('res').classList.remove('ve'); guarda(); pinta(); saldo(); }
+  const ritmo = k => { tempo = k || (S.op.rap ? .5 : 1); Escena.tempo(tempo); };
   const hoja = (h) => { $('hojaC').innerHTML = h; $('hoja').classList.add('ve'); $('velo').classList.add('ve'); $('hojaC').scrollTop = 0; }; const cierraHoja = () => { $('hoja').classList.remove('ve'); $('velo').classList.remove('ve'); };
 
   /* ── Lobby ── */
@@ -103,6 +105,7 @@ const App = (() => {
   function pinta() {
     document.querySelectorAll('[data-sala]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sala === S.sala)); $('salaT').textContent = S.sala === 'vip' ? 'Fichas desde $50,000, hasta $10 millones por mano.' : 'Fichas desde $100, hasta $250,000 por mano.';
     $('cartelera').innerHTML = orden.map((id, i) => { const J = JUEGOS[id]; return `<button class="pos" data-j="${id}"><img src="img/port-${id}.webp" alt="" width="780" height="1040" ${i > 1 ? 'loading="lazy"' : ''}><span><b>${J.nombre}</b><small>${J.sub}</small></span></button>`; }).join('');
+    $('cartelC').innerHTML = ['c-poker', 'c-blackjack', 'c-baccarat'].map(id => { const J = JUEGOS[id], e = (S.comp || {})[J.comp]; return `<button class="pos ancha" data-j="${id}"><img src="img/port-${id}.webp" alt="" width="900" height="640"><span><b>${J.nombre}</b><small>${J.sub}</small><em>${e ? `${e.g} ${e.g === 1 ? 'copa' : 'copas'} en ${e.n} ${e.n === 1 ? 'partida' : 'partidas'}` : 'Sin jugar todavía'}</em></span></button>`; }).join('');
     const tot = Object.values(S.est).reduce((a, e) => ({ n: a.n + e.n, ap: a.ap + e.ap, neto: a.neto + e.neto }), { n: 0, ap: 0, neto: 0 });
     $('actL').innerHTML = S.act.length ? S.act.slice(0, 40).map(a => `<li><div><b>${JUEGOS[a.j].nombre}</b><small>${a.d || 'Apuesta ' + fmt(a.ap)} · ${hace(a.t)}</small></div><span class="num ${a.neto > 0 ? 'g' : a.neto < 0 ? 'p' : ''}">${a.neto ? signo(a.neto) : 'Sin cambio'}</span></li>`).join('') : '<li class="vac">Aquí verás cada jugada con su resultado. Abre una mesa para empezar.</li>';
     $('actR').innerHTML = [['Resultado', signo(tot.neto)], ['Jugadas', tot.n.toLocaleString('es-MX')], ['Total apostado', fmt(tot.ap)]].map(([a, b]) => `<div><span>${a}</span><b class="num">${b}</b></div>`).join(''); graf();
@@ -142,5 +145,5 @@ const App = (() => {
   }
   let listo = false;
   function arranca() { const h = window.claude?.hot; h?.snapshot?.(() => S); h?.ready ? h.ready(inicia) : inicia(h?.data); }
-  return { JUEGOS, Tablero, arranca, guarda, espera, saldo, registra, puede, aviso, dialogo, sinFondos, di, cartel, fichas, acciones, extra, hist, lado, Platica, etiqueta, hoja, cierraHoja, salir, abre, mide, suena, corto: Dibujo.corto, get S() { return S; }, get sala() { return sala(); }, get sel() { return sel; }, get tempo() { return tempo; }, get actual() { return actual; } };
+  return { fichasComp: undefined, ritmo, JUEGOS, Tablero, arranca, guarda, espera, saldo, registra, puede, aviso, dialogo, sinFondos, di, cartel, fichas, acciones, extra, hist, lado, Platica, etiqueta, hoja, cierraHoja, salir, abre, mide, suena, corto: Dibujo.corto, get S() { return S; }, get sala() { return sala(); }, get sel() { return sel; }, get tempo() { return tempo; }, get actual() { return actual; } };
 })();
