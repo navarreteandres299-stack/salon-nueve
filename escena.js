@@ -100,7 +100,7 @@ const Escena = (() => {
 
   const api = {
     inicia, anim, parte, quieto, uv, mundo, dobla, disco, RC,
-    talla(w, h, t, b) { W = w; H = h; ins = { t, b }; ren.setSize(w, h, false); encuadra(); }, tempo(v) { vel = v; }, pinta() { sucio = true; }, activa(v) { activo = v; sucio = true; }, get vel() { return vel; },
+    talla(w, h, t, b) { if (!ren) return; W = w; H = h; ins = { t, b }; ren.setSize(w, h, false); encuadra(); }, tempo(v) { vel = v; }, pinta() { sucio = true; }, activa(v) { activo = v; sucio = true; }, get vel() { return vel; },
     mesa(j, extra) { // cambia de mesa: limpia objetos y carga la placa
       tw = []; for (const c of [...cartas]) quitaCarta(c); G.clear(); pilas = {}; etiq.clear(); luces = {}; foco.k = 0; juego = j; zonas = D.ZONAS[j] || {};
       if (j === 'ruleta') { if (!fijos.ruleta) creaRuleta('img/rotor.webp'); G.add(...fijos.ruleta); bola.fija = PI / 2; ponBola(bola.fija, RP, .075); } if (j === 'dados') { if (!fijos.dados) creaDados(); G.add(...fijos.dados); }
