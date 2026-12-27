@@ -28,12 +28,12 @@ const App = (() => {
   /* ── Voz y mensajes del crupier ── */
   const ult = {}; // evita repetir la misma frase dos veces seguidas
   function frase(cat, n) { const L = Voces.CAT[cat]; if (!L) return null; if (n) return Voces.F[L[n - 1]]; let k = Math.floor(Math.random() * L.length); if (L.length > 1 && L[k] === ult[cat]) k = (k + 1) % L.length; ult[cat] = L[k]; return Voces.F[L[k]]; }
-  let turnoV = 0, finV = 0, habla = Promise.resolve(); // una sola voz a la vez
+  let turnoV = 0, finV = 0, habla = Promise.resolve(), sale = habla; // una sola voz a la vez
   // '@categoria', '@categoria#3' o varias unidas con '|' salen del guion; cualquier otro texto se muestra tal cual
   function di(t, nota = '') {
     let fs = []; if (t[0] === '@') { fs = t.slice(1).split('|').map(x => { const [c, n] = x.split('#'); return frase(c, +n || 0); }).filter(Boolean); t = fs.map(f => f.t).join(' '); }
     const d = $('dice'); d.textContent = t; if (nota) { const s = document.createElement('small'); s.textContent = nota; d.append(s); }
-    const con = fs.filter(f => Voces.LISTAS.has(f.id)); if (con.length && S.op.voz && !S.op.mudo) { const yo = ++turnoV; habla = (async () => { const w = finV - Date.now(); if (w > 0) await new Promise(r => setTimeout(r, Math.min(w, 1900))); for (const f of con) { if (yo !== turnoV) return; const ms = await Son.voz(f.id, true); finV = Date.now() + ms; await new Promise(r => setTimeout(r, ms + 60)); } })(); }
+    const con = fs.filter(f => Voces.LISTAS.has(f.id)); if (con.length && S.op.voz && !S.op.mudo) { const yo = ++turnoV; habla = (async () => { await sale; const w = finV - Date.now(); if (w > 0) await new Promise(r => setTimeout(r, Math.min(w, 3200))); for (const f of con) { if (yo !== turnoV) return; const ms = await Son.voz(f.id, true); finV = Date.now() + ms; await new Promise(r => setTimeout(r, ms + 60)); } })(); }
   }
 
   /* ── Pláticas: jugadores que acompañan la mesa y comentan ── */
@@ -41,7 +41,7 @@ const App = (() => {
     let ocup = false, compas = [], vez = 0, tId = null, ultPl = [];
     const el = (q, lado) => { const e = document.createElement('div'); e.className = 'com ' + lado; e.innerHTML = `<img src="img/av-${q}.webp" alt="" width="46" height="46"><b>${Voces.QUIEN[q].n}</b><span></span>`; $('compas').append(e); return e; };
     const donde = q => { const c = compas.find(x => x.q === q); return c && c.e; };
-    async function globo(f) { const e = donde(f.q); if (!e) return; const v = vez, oye = Voces.LISTAS.has(f.id) && S.op.voz && !S.op.mudo; if (oye) { const t0 = Date.now(); let h; do { h = habla; await Promise.race([h, new Promise(r => setTimeout(r, 4200))]); } while (h !== habla && Date.now() - t0 < 5000); if (v !== vez) return; } const g = document.createElement('div'); g.className = 'glo'; g.textContent = f.t; e.append(g); requestAnimationFrame(() => g.classList.add('ve')); let ms = 1100 + f.t.length * 52; if (oye) { const d = await Son.voz(f.id); if (d) { finV = Date.now() + d; ms = d + 350; } } await new Promise(r => setTimeout(r, ms)); g.classList.remove('ve'); setTimeout(() => g.remove(), 260); }
+    async function globo(f) { const e = donde(f.q); if (!e) return; const v = vez, oye = Voces.LISTAS.has(f.id) && S.op.voz && !S.op.mudo; if (oye) { const t0 = Date.now(); let h; do { h = habla; await Promise.race([h, new Promise(r => setTimeout(r, 4200))]); } while (h !== habla && Date.now() - t0 < 5000); if (v !== vez) return; } const g = document.createElement('div'); g.className = 'glo'; g.textContent = f.t; e.append(g); requestAnimationFrame(() => g.classList.add('ve')); let ms = 1100 + f.t.length * 52; if (oye) { const d = await (sale = Son.voz(f.id).then(d => { if (d) finV = Date.now() + d; return d; })); if (d) ms = d + 350; } await new Promise(r => setTimeout(r, ms)); g.classList.remove('ve'); setTimeout(() => g.remove(), 260); }
     async function dice(q, tipo, p = 1) { if (!S.op.plat || ocup || Math.random() > p || !donde(q)) return; const f = frase(q + '-' + tipo); if (!f) return; ocup = true; await globo(f); ocup = false; }
     async function charla() { if (!S.op.plat || ocup) return; const aqui = compas.filter(c => !c.fuera).map(c => c.q), L = Voces.PL.map((p, i) => i).filter(i => !ultPl.includes(i) && Voces.PL[i].every(id => aqui.includes(Voces.F[id].q))); if (!L.length) { ultPl = []; return; } const i = una(L), v = vez; ultPl.push(i); if (ultPl.length > 5) ultPl.shift(); ocup = true; for (const id of Voces.PL[i]) { if (v !== vez) break; await globo(Voces.F[id]); } if (v === vez) ocup = false; }
     const reloj = () => { clearTimeout(tId); tId = setTimeout(() => { if (actual && !document.hidden && !JUEGOS[actual].ocupado?.()) charla(); reloj(); }, 16000 + Math.random() * 14000); };
