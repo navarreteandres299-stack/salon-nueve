@@ -33,7 +33,7 @@ const App = (() => {
   function di(t, nota = '') {
     let fs = []; if (t[0] === '@') { fs = t.slice(1).split('|').map(x => { const [c, n] = x.split('#'); return frase(c, +n || 0); }).filter(Boolean); t = fs.map(f => f.t).join(' '); }
     const d = $('dice'); d.textContent = t; if (nota) { const s = document.createElement('small'); s.textContent = nota; d.append(s); }
-    const con = fs.filter(f => Voces.LISTAS.has(f.id)); if (con.length && S.op.voz && !S.op.mudo) { const yo = ++turnoV; (async () => { for (const f of con) { if (yo !== turnoV) return; const ms = await Son.voz(f.id, true); finV = Date.now() + ms; await new Promise(r => setTimeout(r, ms + 60)); } })(); }
+    const con = fs.filter(f => Voces.LISTAS.has(f.id)); if (con.length && S.op.voz && !S.op.mudo) { const yo = ++turnoV; (async () => { const w = finV - Date.now(); if (w > 0) await new Promise(r => setTimeout(r, Math.min(w, 1300))); for (const f of con) { if (yo !== turnoV) return; const ms = await Son.voz(f.id, true); finV = Date.now() + ms; await new Promise(r => setTimeout(r, ms + 60)); } })(); }
   }
 
   /* ── Pláticas: jugadores que acompañan la mesa y comentan ── */
